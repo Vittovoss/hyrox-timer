@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="it" class="dark"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxMDg1NjAyNzE4NzEwNzY2OTI5MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzUyODdiZmY1NGMxZGFkNTlfaHlyb3gtcDJwLWxpdmUuaHRtbC02NzQifSwiZXhwIjoxNzk3MjYwNTU3LCJpYXQiOjE3OTcyNTY5NTcsImFsZyI6IlJTMjU2In0.AGexRctgSVWzGf8n8N-_dFFZTn9Vg65dYjofWVAgMnUeJtE5Qo-BxdPFkkIgzebHvoglF4XeJ8ka8NSYKfEaUrmBE-dlrL5ggVh6_gj1avjY7RcIBP2zxSgqqoJQiAPrwVZxTNureG-7hWDWXeQlhMiC1NICa-CPFmOcLCrB9_xdQA97c-lMsEJ-TGqGWKe6QdfhUhCF8oEdxD5kbyJtrgjxoJ9ByWKi9FjqKSLgFupCINI7NIAKjI3n142t10IZxsbbKlnJnf_-bJKjWydY0TEEKDR8a13nwCNuRFsQQF2p2oRBospIA950PkCLLQyevoouTJ3jyM7R3-AJZmTVXw","c_5287bff54c1dad59_hyrox-p2p-live.html-674")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>HYROX LIVE P2P — Multi-Device Timer &amp; QR</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&amp;family=JetBrains+Mono:wght@600;700;800&amp;display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" crossorigin="anonymous"></script>
+
+  <!-- PeerJS (Connessione P2P diretta su Internet tra telefoni senza server/database) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            hyrox: {
+              yellow: '#FFD100',
+              yellowHover: '#E6BC00',
+              black: '#0A0A0A',
+              surface: '#141414',
+              card: '#1C1C1E',
+              border: '#2C2C2E',
+              rox: '#FF6B00',
+              green: '#00E676'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, select { user-select: text; }
+    body { background-color: #0A0A0A; color: #FFFFFF; font-family: 'Inter', sans-serif; overflow-x: hidden; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .animate-countdown { animation: pulseScale 0.85s ease-in-out infinite; }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.right-4{right:1rem}.top-0{top:0px}.top-4{top:1rem}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-5{grid-column:span 5 / span 5}.col-span-7{grid-column:span 7 / span 7}.mx-auto{margin-left:auto;margin-right:auto}.my-auto{margin-top:auto;margin-bottom:auto}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mb-4{margin-bottom:1rem}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-6{margin-top:1.5rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-11{height:2.75rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-7{height:1.75rem}.h-full{height:100%}.max-h-40{max-height:10rem}.max-h-56{max-height:14rem}.max-h-\[68vh\]{max-height:68vh}.min-h-screen{min-height:100vh}.min-h-\[200px\]{min-height:200px}.min-h-\[210px\]{min-height:210px}.w-10{width:2.5rem}.w-11{width:2.75rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-7{width:1.75rem}.w-full{width:100%}.max-w-3xl{max-width:48rem}.max-w-5xl{max-width:64rem}.max-w-7xl{max-width:80rem}.max-w-sm{max-width:24rem}.max-w-xl{max-width:36rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-l-4{border-left-width:4px}.border-t{border-top-width:1px}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-hyrox-border{--tw-border-opacity:1;border-color:rgb(44 44 46 / var(--tw-border-opacity, 1))}.border-hyrox-green\/40{border-color:rgb(0 230 118 / 0.4)}.border-hyrox-yellow{--tw-border-opacity:1;border-color:rgb(255 209 0 / var(--tw-border-opacity, 1))}.border-hyrox-green{--tw-border-opacity:1;border-color:rgb(0 230 118 / var(--tw-border-opacity, 1))}.bg-hyrox-black{--tw-bg-opacity:1;background-color:rgb(10 10 10 / var(--tw-bg-opacity, 1))}.bg-amber-950\/50{background-color:rgb(69 26 3 / 0.5)}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-black\/85{background-color:rgb(0 0 0 / 0.85)}.bg-black\/95{background-color:rgb(0 0 0 / 0.95)}.bg-hyrox-card{--tw-bg-opacity:1;background-color:rgb(28 28 30 / var(--tw-bg-opacity, 1))}.bg-hyrox-card\/70{background-color:rgb(28 28 30 / 0.7)}.bg-hyrox-green\/15{background-color:rgb(0 230 118 / 0.15)}.bg-hyrox-surface{--tw-bg-opacity:1;background-color:rgb(20 20 20 / var(--tw-bg-opacity, 1))}.bg-hyrox-surface\/95{background-color:rgb(20 20 20 / 0.95)}.bg-hyrox-yellow{--tw-bg-opacity:1;background-color:rgb(255 209 0 / var(--tw-bg-opacity, 1))}.bg-hyrox-yellow\/15{background-color:rgb(255 209 0 / 0.15)}.bg-neutral-500{--tw-bg-opacity:1;background-color:rgb(115 115 115 / var(--tw-bg-opacity, 1))}.bg-neutral-800{--tw-bg-opacity:1;background-color:rgb(38 38 38 / var(--tw-bg-opacity, 1))}.fill-current{fill:currentColor}.p-2{padding:0.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-4{padding-bottom:1rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[110px\]{font-size:110px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-black{font-weight:900}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-\[0\.25em\]{letter-spacing:0.25em}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-tight{letter-spacing:-0.025em}.tracking-tighter{letter-spacing:-0.05em}.tracking-wider{letter-spacing:0.05em}.tracking-widest{letter-spacing:0.1em}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-black{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.text-hyrox-green{--tw-text-opacity:1;color:rgb(0 230 118 / var(--tw-text-opacity, 1))}.text-hyrox-yellow{--tw-text-opacity:1;color:rgb(255 209 0 / var(--tw-text-opacity, 1))}.text-neutral-200{--tw-text-opacity:1;color:rgb(229 229 229 / var(--tw-text-opacity, 1))}.text-neutral-300{--tw-text-opacity:1;color:rgb(212 212 212 / var(--tw-text-opacity, 1))}.text-neutral-400{--tw-text-opacity:1;color:rgb(163 163 163 / var(--tw-text-opacity, 1))}.text-neutral-500{--tw-text-opacity:1;color:rgb(115 115 115 / var(--tw-text-opacity, 1))}.opacity-80{opacity:0.8}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-hyrox-yellow\/20{--tw-shadow-color:rgb(255 209 0 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-150{transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-hyrox-yellow *::selection{--tw-bg-opacity:1;background-color:rgb(255 209 0 / var(--tw-bg-opacity, 1))}.selection\:text-black *::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.selection\:bg-hyrox-yellow::selection{--tw-bg-opacity:1;background-color:rgb(255 209 0 / var(--tw-bg-opacity, 1))}.selection\:text-black::selection{--tw-text-opacity:1;color:rgb(0 0 0 / var(--tw-text-opacity, 1))}.hover\:border-hyrox-yellow\/60:hover{border-color:rgb(255 209 0 / 0.6)}.hover\:border-red-500\/50:hover{border-color:rgb(239 68 68 / 0.5)}.hover\:border-white\/40:hover{border-color:rgb(255 255 255 / 0.4)}.hover\:bg-hyrox-yellowHover:hover{--tw-bg-opacity:1;background-color:rgb(230 188 0 / var(--tw-bg-opacity, 1))}.hover\:bg-neutral-700:hover{--tw-bg-opacity:1;background-color:rgb(64 64 64 / var(--tw-bg-opacity, 1))}.hover\:bg-neutral-800:hover{--tw-bg-opacity:1;background-color:rgb(38 38 38 / var(--tw-bg-opacity, 1))}.hover\:bg-red-600\/20:hover{background-color:rgb(220 38 38 / 0.2)}.hover\:bg-red-950\/60:hover{background-color:rgb(69 10 10 / 0.6)}.hover\:bg-red-950\/70:hover{background-color:rgb(69 10 10 / 0.7)}.hover\:text-hyrox-yellow:hover{--tw-text-opacity:1;color:rgb(255 209 0 / var(--tw-text-opacity, 1))}.hover\:text-red-400:hover{--tw-text-opacity:1;color:rgb(248 113 113 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.focus\:border-hyrox-yellow:focus{--tw-border-opacity:1;border-color:rgb(255 209 0 / var(--tw-border-opacity, 1))}.active\:scale-95:active{--tw-scale-x:.95;--tw-scale-y:.95;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.97\]:active{--tw-scale-x:0.97;--tw-scale-y:0.97;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:inline{display:inline}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:0.75rem}.sm\:p-6{padding:1.5rem}.sm\:p-8{padding:2rem}.sm\:px-0{padding-left:0px;padding-right:0px}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-\[180px\]{font-size:180px}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}}@media (min-width: 1024px){.lg\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}}@media (min-width: 1280px){.xl\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col bg-hyrox-black text-white selection:bg-hyrox-yellow selection:text-black">
+
+  <!-- TOAST -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"><div class="pointer-events-auto border-l-4 bg-hyrox-surface border-hyrox-green text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold transition-all">File hyrox-p2p-live.html scaricato! Trascinalo su app.netlify.com/drop per avere subito il link pubblico.</div></div>
+
+  <!-- MODAL -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="bg-hyrox-surface border border-hyrox-border rounded-2xl max-w-3xl w-full p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-hyrox-border pb-4 mb-4">
+        <h3 id="modal-title" class="text-xl font-black uppercase tracking-tight text-hyrox-yellow">Titolo</h3>
+        <button onclick="closeModal()" class="p-2 rounded-xl bg-hyrox-card hover:bg-neutral-800 text-neutral-400 hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-5 h-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-neutral-200 max-h-[68vh] overflow-y-auto space-y-4"></div>
+      <div id="modal-footer" class="mt-6 pt-4 border-t border-hyrox-border flex justify-end gap-3"></div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN 10 SECONDI -->
+  <div id="countdown-overlay" class="fixed inset-0 z-40 hidden flex-col items-center justify-center bg-black/95 backdrop-blur-md p-6 text-center">
+    <div class="uppercase tracking-[0.25em] text-hyrox-yellow font-black text-lg sm:text-2xl mb-4">
+      PARTENZA GARA HYROX — PRONTI ALLA LINEA
+    </div>
+    <div id="countdown-number" class="font-mono font-extrabold text-[110px] sm:text-[180px] leading-none text-white tabular-nums animate-countdown">
+      10
+    </div>
+    <div class="mt-6 text-neutral-400 font-semibold text-base sm:text-xl uppercase tracking-wider">
+      Prepararsi per Run 1 (1000m)
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-hyrox-surface/95 backdrop-blur border-b border-hyrox-border px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-hyrox-yellow text-black font-black flex items-center justify-center text-xl tracking-tighter shadow-lg shadow-hyrox-yellow/20">
+          HX
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-base sm:text-lg tracking-tight uppercase">HYROX LIVE P2P</h1>
+            <span id="p2p-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-neutral-800 text-neutral-400">
+              <span class="w-2 h-2 rounded-full bg-neutral-500"></span> PRONTO
+            </span>
+          </div>
+          <p id="header-subtitle" class="text-xs text-neutral-400 font-medium">100% HTML • Connessione Diretta Internet tra Telefoni</p>
+        </div>
+      </div>
+
+      <div id="active-room-controls" class="hidden items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-2 bg-hyrox-card border border-hyrox-border px-3 py-1.5 rounded-xl">
+          <span class="text-[11px] uppercase font-bold text-neutral-400">STANZA:</span>
+          <span id="display-room-code" class="font-mono font-extrabold text-hyrox-yellow text-sm sm:text-base tracking-widest">----</span>
+        </div>
+        <button onclick="confirmLeaveSession()" class="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-red-600/20 hover:text-red-400 border border-hyrox-border text-xs font-bold uppercase tracking-wider transition">
+          Esci
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col max-w-7xl w-full mx-auto p-4 sm:p-6">
+
+    <!-- ===================================================================
+         SCHERMATA 1: LOBBY
+         =================================================================== -->
+    <section id="view-lobby" class="my-auto py-4 space-y-6">
+      <!-- Banner istruzioni hosting se aperto in ambiente blob/locale -->
+      <div id="sandbox-warning-banner" class="max-w-5xl mx-auto bg-amber-950/50 border border-amber-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1 text-xs">
+          <div class="font-black uppercase text-amber-400 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="alert-triangle" aria-hidden="true" class="lucide lucide-alert-triangle w-4 h-4"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg> Stai eseguendo l'app dall'anteprima locale dell'editor
+          </div>
+          <p class="text-neutral-300">
+            Perché gli smartphone degli atleti possano inquadrare i <strong>QR Code</strong> usando la propria rete 4G/5G/Wi-Fi, scarica questo file HTML e trascinalo su <strong>Netlify Drop</strong> (<em>app.netlify.com/drop</em>) o <strong>GitHub Pages</strong>: otterrai subito un link pubblico <code class="text-hyrox-yellow">https://...</code> permanente!
+          </p>
+        </div>
+        <button onclick="downloadStandaloneHtml()" class="px-4 py-2.5 rounded-xl bg-hyrox-yellow hover:bg-hyrox-yellowHover text-black font-black text-xs uppercase shrink-0 flex items-center gap-1.5 shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> Scarica HTML
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl mx-auto">
+        <!-- MAIN COUNTER -->
+        <div class="bg-hyrox-surface border-2 border-hyrox-border hover:border-hyrox-yellow/60 rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-hyrox-yellow text-black font-black text-xs uppercase tracking-wider">REGIA / MAIN COUNTER</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="monitor-play" aria-hidden="true" class="lucide lucide-monitor-play w-7 h-7 text-hyrox-yellow"><path d="M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"></path><path d="M12 17v4"></path><path d="M8 21h8"></path><rect x="2" y="3" width="20" height="14" rx="2"></rect></svg>
+            </div>
+            <h3 class="text-2xl font-black uppercase tracking-tight">Crea Gara Live</h3>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Il tuo dispositivo diventa il server live della gara. Genera i <strong class="text-white">QR Code per ogni squadra (fino a 16)</strong>: gli atleti li inquadrano dal proprio telefono e si connettono istantaneamente.
+            </p>
+
+            <div class="pt-2 space-y-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Nome Gara / Heat</label>
+                <input id="create-race-name" type="text" value="HYROX HEAT 1" class="w-full bg-hyrox-card border border-hyrox-border focus:border-hyrox-yellow rounded-xl px-4 py-3 text-sm font-bold text-white outline-none">
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Atleti / Squadre (1-16)</label>
+                  <input id="create-athlete-count" type="number" min="1" max="16" value="4" class="w-full bg-hyrox-card border border-hyrox-border focus:border-hyrox-yellow rounded-xl px-4 py-3 text-sm font-mono font-bold text-white outline-none">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Modalità Split</label>
+                  <select id="create-split-mode" class="w-full bg-hyrox-card border border-hyrox-border focus:border-hyrox-yellow rounded-xl px-3 py-3 text-sm font-bold text-white outline-none">
+                    <option value="official">Ufficiale (Run + Rox IN/OUT + Station)</option>
+                    <option value="quick">Rapida (Run + Rox + Station)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-hyrox-border">
+            <button onclick="startHostSession()" id="btn-create-session" class="w-full py-4 px-6 rounded-xl bg-hyrox-yellow hover:bg-hyrox-yellowHover active:scale-[0.99] text-black font-black text-base uppercase tracking-wider flex items-center justify-center gap-2 transition shadow-lg shadow-hyrox-yellow/20">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="radio" aria-hidden="true" class="lucide lucide-radio w-5 h-5"><path d="M16.247 7.761a6 6 0 0 1 0 8.478"></path><path d="M19.075 4.933a10 10 0 0 1 0 14.134"></path><path d="M4.925 19.067a10 10 0 0 1 0-14.134"></path><path d="M7.753 16.239a6 6 0 0 1 0-8.478"></path><circle cx="12" cy="12" r="2"></circle></svg>
+              Avvia Regia &amp; Genera QR Code
+            </button>
+          </div>
+        </div>
+
+        <!-- DEVICE ATLETA / SQUADRA -->
+        <div class="bg-hyrox-surface border-2 border-hyrox-border hover:border-white/40 rounded-2xl p-6 sm:p-8 flex flex-col justify-between transition shadow-xl">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-lg bg-neutral-800 text-white font-black text-xs uppercase tracking-wider">SMARTPHONE ATLETA / SQUADRA</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="qr-code" aria-hidden="true" class="lucide lucide-qr-code w-7 h-7 text-white"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></svg>
+            </div>
+            <h3 class="text-2xl font-black uppercase tracking-tight">Connetti Telefono Atleta</h3>
+            <p class="text-sm text-neutral-400 leading-relaxed">
+              Inquadra il <strong class="text-white">QR Code</strong> dal Main Counter per aprire direttamente il tuo timer, oppure inserisci qui sotto il <strong class="text-white">Codice Stanza</strong>.
+            </p>
+
+            <div class="pt-2 space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-1.5">Codice Stanza (5 caratteri)</label>
+                <div class="flex gap-2">
+                  <input id="join-room-code" type="text" maxlength="6" placeholder="ES. HX84A" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '')" class="flex-1 bg-hyrox-card border border-hyrox-border focus:border-hyrox-yellow rounded-xl px-4 py-3.5 text-xl font-mono font-extrabold tracking-[0.2em] uppercase text-hyrox-yellow outline-none">
+                  <button onclick="connectClientToHost()" id="btn-connect-host" class="px-5 py-3.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 font-black text-xs uppercase tracking-wider text-white transition">
+                    Connetti
+                  </button>
+                </div>
+              </div>
+
+              <div id="athlete-selector-box" class="hidden space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-hyrox-yellow">
+                  Seleziona la tua Corsia / Squadra:
+                </label>
+                <div id="athlete-selector-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-hyrox-border">
+            <div class="flex items-center gap-3 text-xs text-neutral-400 bg-hyrox-card/70 p-3 rounded-xl border border-hyrox-border">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="wifi" aria-hidden="true" class="lucide lucide-wifi w-5 h-5 text-hyrox-green shrink-0"><path d="M12 20h.01"></path><path d="M2 8.82a15 15 0 0 1 20 0"></path><path d="M5 12.859a10 10 0 0 1 14 0"></path><path d="M8.5 16.429a5 5 0 0 1 7 0"></path></svg>
+              <span>Funziona su qualsiasi rete dati (4G/5G/Wi-Fi). Tieni aperta questa pagina durante la gara.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCHERMATA 2: MAIN COUNTER (REGIA)
+         =================================================================== -->
+    <section id="view-main-counter" class="hidden space-y-6">
+      <div class="bg-hyrox-surface border border-hyrox-border rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md bg-hyrox-yellow text-black font-black text-xs uppercase">MAIN COUNTER</span>
+              <span id="mc-mode-badge" class="px-2.5 py-1 rounded-md bg-neutral-800 text-neutral-300 font-bold text-xs uppercase">UFFICIALE (32 STEP)</span>
+              <span id="mc-status-badge" class="px-2.5 py-1 rounded-md bg-neutral-800 text-hyrox-yellow font-bold text-xs uppercase">IN ATTESA</span>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <h2 id="mc-race-title" class="text-2xl sm:text-3xl font-black uppercase tracking-tight">HYROX HEAT 1</h2>
+              <button onclick="openEditAthletesModal()" class="p-2 rounded-xl bg-hyrox-card hover:bg-neutral-800 border border-hyrox-border text-neutral-300 hover:text-hyrox-yellow transition" title="Modifica Nomi Squadre">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="users" aria-hidden="true" class="lucide lucide-users w-4 h-4"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <div class="bg-hyrox-black border border-hyrox-border rounded-2xl px-4 py-2.5 text-right">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400">TEMPO UFFICIALE HEAT</div>
+              <div id="mc-master-clock" class="font-mono font-extrabold text-2xl sm:text-3xl text-hyrox-yellow tabular-nums">00:00.0</div>
+            </div>
+
+            <button id="btn-mc-start" onclick="triggerGlobalCountdown()" class="px-5 py-4 rounded-2xl bg-hyrox-yellow hover:bg-hyrox-yellowHover active:scale-95 text-black font-black text-sm uppercase tracking-wider flex items-center gap-2 transition shadow-lg shadow-hyrox-yellow/20">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play" aria-hidden="true" class="lucide lucide-play w-5 h-5 fill-current"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>
+              Start (10s)
+            </button>
+
+            <button id="btn-mc-pause" onclick="toggleRacePause()" class="hidden px-4 py-4 rounded-2xl bg-neutral-800 hover:bg-neutral-700 text-white font-black text-sm uppercase tracking-wider flex items-center gap-2 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pause" aria-hidden="true" class="lucide lucide-pause w-5 h-5"><rect x="14" y="3" width="5" height="18" rx="1"></rect><rect x="5" y="3" width="5" height="18" rx="1"></rect></svg>
+              Pausa
+            </button>
+
+            <button onclick="confirmResetRace()" class="px-4 py-4 rounded-2xl bg-hyrox-card hover:bg-red-950/60 border border-hyrox-border hover:border-red-500/50 text-neutral-300 hover:text-red-400 font-bold text-sm uppercase tracking-wider flex items-center gap-2 transition">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rotate-ccw" aria-hidden="true" class="lucide lucide-rotate-ccw w-4 h-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+              <span class="hidden sm:inline">Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Toolbar Regia -->
+        <div class="pt-3 border-t border-hyrox-border flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-neutral-400 font-bold uppercase">Ordina:</span>
+            <button onclick="setSortMode('rank')" id="sort-rank" class="px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black uppercase">Classifica</button>
+            <button onclick="setSortMode('lane')" id="sort-lane" class="px-3 py-1.5 rounded-lg bg-hyrox-card text-neutral-300 font-bold uppercase">Corsia</button>
+            <button onclick="toggleSplitMode()" class="px-3 py-1.5 rounded-lg bg-hyrox-card border border-hyrox-border text-neutral-300 font-bold uppercase">Modalità Split</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openEditAthletesModal()" class="px-3 py-1.5 rounded-lg bg-hyrox-card hover:bg-neutral-800 border border-hyrox-border text-white font-bold uppercase flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="user-plus" aria-hidden="true" class="lucide lucide-user-plus w-3.5 h-3.5 text-hyrox-yellow"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="19" x2="19" y1="8" y2="14"></line><line x1="22" x2="16" y1="11" y2="11"></line></svg> Squadre (<span id="mc-athlete-count">0</span>/16)
+            </button>
+            <button onclick="openAllQRCodesModal()" class="px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black uppercase flex items-center gap-1.5 shadow-md">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="qr-code" aria-hidden="true" class="lucide lucide-qr-code w-3.5 h-3.5"><rect width="5" height="5" x="3" y="3" rx="1"></rect><rect width="5" height="5" x="16" y="3" rx="1"></rect><rect width="5" height="5" x="3" y="16" rx="1"></rect><path d="M21 16h-3a2 2 0 0 0-2 2v3"></path><path d="M21 21v.01"></path><path d="M12 7v3a2 2 0 0 1-2 2H7"></path><path d="M3 12h.01"></path><path d="M12 3h.01"></path><path d="M12 16v.01"></path><path d="M16 12h1"></path><path d="M21 12v.01"></path><path d="M12 21v-1"></path></svg> Tutti i QR Code
+            </button>
+            <button onclick="openExportModal()" class="px-3 py-1.5 rounded-lg bg-hyrox-green/15 border border-hyrox-green/40 text-hyrox-green font-black uppercase flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-3.5 h-3.5"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> Classifica &amp; CSV
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRIGLIA LIVE 16 ATLETI -->
+      <div id="mc-athletes-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ===================================================================
+         SCHERMATA 3: DEVICE ATLETA / SQUADRA
+         =================================================================== -->
+    <section id="view-athlete-device" class="hidden flex-1 flex flex-col justify-between max-w-xl w-full mx-auto space-y-4 pb-4">
+      <div class="bg-hyrox-surface border border-hyrox-border rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3">
+            <span id="ad-lane-badge" class="w-10 h-10 rounded-xl bg-hyrox-yellow text-black font-mono font-black text-lg flex items-center justify-center">#1</span>
+            <div>
+              <h2 id="ad-athlete-name" class="text-xl sm:text-2xl font-black uppercase tracking-tight leading-none">ATLETA 1</h2>
+              <span id="ad-progress-text" class="text-xs font-bold text-neutral-400 uppercase tracking-wider">Step 0 / 32</span>
+            </div>
+          </div>
+          <button onclick="switchAthleteOnDevice()" class="px-3 py-1.5 rounded-xl bg-hyrox-card border border-hyrox-border text-[11px] font-bold uppercase text-neutral-300">Cambia</button>
+        </div>
+
+        <div class="w-full h-2.5 bg-hyrox-black rounded-full overflow-hidden border border-hyrox-border">
+          <div id="ad-progress-bar" class="h-full bg-hyrox-yellow transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-3 pt-1">
+          <div class="col-span-7 bg-hyrox-black border border-hyrox-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400">TEMPO TOTALE</div>
+            <div id="ad-total-time" class="font-mono font-extrabold text-3xl sm:text-4xl text-white tabular-nums mt-0.5">00:00.0</div>
+          </div>
+          <div class="col-span-5 bg-hyrox-black border border-hyrox-border rounded-2xl p-3.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-hyrox-yellow">SPLIT ATTUALE</div>
+            <div id="ad-split-time" class="font-mono font-extrabold text-2xl sm:text-3xl text-hyrox-yellow tabular-nums mt-0.5">00:00.0</div>
+          </div>
+        </div>
+
+        <div id="ad-current-phase-box" class="rounded-2xl p-4 bg-hyrox-card border-l-4 border-hyrox-yellow flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-widest text-neutral-400">FASE IN CORSO</div>
+            <div id="ad-current-phase-title" class="text-lg sm:text-xl font-black uppercase text-white mt-0.5">IN ATTESA DELLO START</div>
+            <div id="ad-current-phase-sub" class="text-xs text-neutral-400 font-medium">Il Main Counter avvierà il countdown di 10 secondi</div>
+          </div>
+          <div id="ad-phase-icon" class="w-11 h-11 rounded-xl bg-hyrox-yellow/15 text-hyrox-yellow flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="timer" aria-hidden="true" class="lucide lucide-timer w-6 h-6"><line x1="10" x2="14" y1="2" y2="2"></line><line x1="12" x2="15" y1="14" y2="11"></line><circle cx="12" cy="14" r="8"></circle></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- PULSANTE GIGANTE ANTI-ERRORE -->
+      <div class="flex-1 flex flex-col justify-center min-h-[210px]">
+        <button id="btn-athlete-tap" onclick="handleAthleteTap()" disabled="" class="w-full flex-1 min-h-[200px] rounded-3xl bg-neutral-800 text-neutral-500 border-2 border-hyrox-border flex flex-col items-center justify-center p-6 text-center transition-all duration-150 active:scale-[0.97] shadow-2xl select-none">
+          <span id="btn-tap-kicker" class="text-xs sm:text-sm font-black uppercase tracking-[0.2em] opacity-80 mb-2">ATTENDI START GARA</span>
+          <span id="btn-tap-main" class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">PRONTI ALLA PARTENZA</span>
+          <span id="btn-tap-next" class="mt-3 px-3 py-1 rounded-full bg-black/25 text-xs font-bold uppercase tracking-wider">Prossimo: Run 1 (1000m)</span>
+        </button>
+      </div>
+
+      <!-- UNDO & STORICO -->
+      <div class="bg-hyrox-surface border border-hyrox-border rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Intertempi Registrati</span>
+          <button id="btn-athlete-undo" onclick="handleAthleteUndo()" disabled="" class="px-3 py-1.5 rounded-xl bg-neutral-800 disabled:opacity-40 hover:bg-red-950/70 hover:text-red-400 border border-hyrox-border text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="undo-2" aria-hidden="true" class="lucide lucide-undo-2 w-3.5 h-3.5"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>
+            <span id="undo-label">Annulla Ultimo Split</span>
+          </button>
+        </div>
+        <div id="ad-splits-history" class="max-h-40 overflow-y-auto space-y-1.5 pr-1 text-xs">
+          <div class="text-neutral-500 text-center py-4 font-medium">Nessuno split registrato.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. SEQUENZA UFFICIALE HYROX
+    // =========================================================================
+    const WORKOUT_STATIONS = [
+      "1000m SkiErg",
+      "50m Sled Push",
+      "50m Sled Pull",
+      "80m Burpee Broad Jumps",
+      "1000m Rowing",
+      "200m Farmers Carry",
+      "100m Sandbag Lunges",
+      "100 Wall Balls"
+    ];
+
+    function buildHyroxSequence(mode = 'official') {
+      const steps = [];
+      for (let i = 1; i <= 8; i++) {
+        const stationName = WORKOUT_STATIONS[i - 1];
+        steps.push({
+          type: 'run',
+          label: `Run ${i} (1000m)`,
+          shortLabel: `Run ${i}`,
+          actionText: `Fine Run ${i} → Entra Roxzone`,
+          subText: `Corsa 1000m • Stazione ${i}: ${stationName}`
+        });
+
+        if (mode === 'official') {
+          steps.push({
+            type: 'rox_in',
+            label: `Roxzone IN → Stazione ${i}`,
+            shortLabel: `Rox IN ${i}`,
+            actionText: `Inizia ${stationName}`,
+            subText: `Transizione verso Stazione ${i}`
+          });
+          steps.push({
+            type: 'station',
+            label: `Stazione ${i}: ${stationName}`,
+            shortLabel: `Staz. ${i}`,
+            actionText: i < 8 ? `Fine ${stationName} → Roxzone OUT` : `TAGLIA IL TRAGUARDO!`,
+            subText: i < 8 ? `Completa il workout e torna in Roxzone` : `Ultimo sforzo! Completa i 100 Wall Balls`
+          });
+          if (i < 8) {
+            steps.push({
+              type: 'rox_out',
+              label: `Roxzone OUT → Run ${i + 1}`,
+              shortLabel: `Rox OUT ${i}`,
+              actionText: `Esci Roxzone → Inizia Run ${i + 1}`,
+              subText: `Uscita Roxzone verso Run ${i + 1} (1000m)`
+            });
+          }
+        } else {
+          steps.push({
+            type: 'rox_in',
+            label: `Roxzone (${stationName})`,
+            shortLabel: `Rox ${i}`,
+            actionText: `Entra in ${stationName}`,
+            subText: `Transizione ingresso stazione ${i}`
+          });
+          steps.push({
+            type: 'station',
+            label: `Stazione ${i}: ${stationName}`,
+            shortLabel: `Staz. ${i}`,
+            actionText: i < 8 ? `Fine Stazione → Run ${i + 1}` : `TAGLIA IL TRAGUARDO!`,
+            subText: i < 8 ? `Completa workout e riparti per Run ${i + 1}` : `Ultimo sforzo!`
+          });
+        }
+      }
+      return steps;
+    }
+
+    // =========================================================================
+    // 2. MOTORE P2P WEBRTC (PEERJS) — ZERO DATABASE ESTERNI
+    // =========================================================================
+    const PEER_PREFIX = 'hyrox-live-v1-';
+
+    const state = {
+      role: null, // 'host' | 'athlete'
+      roomCode: null,
+      athleteId: null,
+      roomData: null,
+      peer: null,
+      hostConnections: new Map(), // peerId -> DataConnection (solo per Host)
+      clientConn: null, // DataConnection verso Host (solo per Athlete)
+      connectedAthleteIds: new Set(), // quali corsie hanno un telefono collegato
+      customPublicBaseUrl: '',
+      sortMode: 'rank',
+      lastCountdownSecond: null,
+      undoConfirmPending: false,
+      undoTimeout: null
+    };
+
+    function setP2PBadge(status, text) {
+      const badge = document.getElementById('p2p-status-badge');
+      if (!badge) return;
+      if (status === 'online') {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-hyrox-green/15 text-hyrox-green border border-hyrox-green/30";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-hyrox-green animate-pulse"></span> ${text}`;
+      } else if (status === 'connecting') {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-hyrox-yellow/15 text-hyrox-yellow border border-hyrox-yellow/30";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-hyrox-yellow animate-ping"></span> ${text}`;
+      } else {
+        badge.className = "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-400 border border-red-500/30";
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span> ${text}`;
+      }
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 5; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+      return code;
+    }
+
+    // Trasmette lo stato aggiornato della gara a tutti gli smartphone collegati
+    function broadcastStateToClients() {
+      if (state.role !== 'host' || !state.roomData) return;
+      // Salva anche in localStorage per ripristino in caso di refresh accidentale del PC regia
+      try { localStorage.setItem('hyrox_host_backup_' + state.roomCode, JSON.stringify(state.roomData)); } catch (e) {}
+
+      const msg = { type: 'STATE_SYNC', roomData: state.roomData };
+      state.hostConnections.forEach((conn) => {
+        if (conn && conn.open) {
+          try { conn.send(msg); } catch (e) {}
+        }
+      });
+    }
+
+    // Avvio come MAIN COUNTER (Host P2P)
+    function startHostSession() {
+      const btn = document.getElementById('btn-create-session');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="animate-spin">⏳</span> Apertura Canale Live...`;
+      setP2PBadge('connecting', 'CONNESSIONE RETE...');
+
+      const raceName = (document.getElementById('create-race-name').value || 'HYROX HEAT 1').trim().toUpperCase();
+      let count = parseInt(document.getElementById('create-athlete-count').value, 10) || 4;
+      count = Math.max(1, Math.min(16, count));
+      const splitMode = document.getElementById('create-split-mode').value || 'official';
+
+      const roomCode = generateRoomCode();
+      const athletes = [];
+      for (let i = 1; i <= count; i++) {
+        athletes.push({
+          id: `ath_${i}`,
+          lane: i,
+          name: `SQUADRA / ATLETA ${i}`,
+          stepIndex: 0,
+          splits: [],
+          finished: false,
+          finishTimeMs: null
+        });
+      }
+
+      state.roomData = {
+        roomCode,
+        raceName,
+        splitMode,
+        status: 'waiting',
+        countdownStartAt: null,
+        raceStartAt: null,
+        pausedAt: null,
+        totalPausedMs: 0,
+        athletes
+      };
+
+      if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+      state.hostConnections.clear();
+      state.connectedAthleteIds.clear();
+
+      const peer = new Peer(PEER_PREFIX + roomCode, { debug: 1 });
+      state.peer = peer;
+
+      peer.on('open', () => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="radio" class="w-5 h-5"></i> Avvia Regia & Genera QR Code`;
+        lucide.createIcons();
+
+        state.role = 'host';
+        state.roomCode = roomCode;
+        setP2PBadge('online', `LIVE • ${state.hostConnections.size} TELEFONI CONNESSI`);
+
+        document.getElementById('view-lobby').classList.add('hidden');
+        document.getElementById('view-main-counter').classList.remove('hidden');
+        document.getElementById('active-room-controls').classList.remove('hidden');
+        document.getElementById('active-room-controls').classList.add('flex');
+        document.getElementById('display-room-code').textContent = roomCode;
+        document.getElementById('header-subtitle').textContent = 'MAIN COUNTER • Regia Live Multi-Telefono';
+
+        renderSessionUI();
+        showToast(`Stanza ${roomCode} attiva! Clicca "Tutti i QR Code" per far collegare gli atleti.`, 'success');
+      });
+
+      peer.on('connection', (conn) => {
+        state.hostConnections.set(conn.peer, conn);
+        setP2PBadge('online', `LIVE • ${state.hostConnections.size} TELEFONI CONNESSI`);
+
+        conn.on('open', () => {
+          // Appena un telefono si collega, invia subito lo stato completo della gara
+          conn.send({ type: 'STATE_SYNC', roomData: state.roomData });
+        });
+
+        conn.on('data', (data) => {
+          handleIncomingHostMessage(conn, data);
+        });
+
+        conn.on('close', () => {
+          state.hostConnections.delete(conn.peer);
+          if (conn.metadata && conn.metadata.athleteId) {
+            state.connectedAthleteIds.delete(conn.metadata.athleteId);
+          }
+          setP2PBadge('online', `LIVE • ${state.hostConnections.size} TELEFONI CONNESSI`);
+          renderSessionUI();
+        });
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS Host error:', err);
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="radio" class="w-5 h-5"></i> Avvia Regia & Genera QR Code`;
+        setP2PBadge('error', 'ERRORE RETE');
+        showToast('Errore di connessione P2P. Riprova.', 'error');
+      });
+    }
+
+    // Gestione messaggi ricevuti dagli smartphone degli atleti
+    function handleIncomingHostMessage(conn, msg) {
+      if (!msg || !msg.type || !state.roomData) return;
+
+      if (msg.type === 'CLAIM_ATHLETE') {
+        conn.metadata = { athleteId: msg.athleteId };
+        state.connectedAthleteIds.add(msg.athleteId);
+        renderSessionUI();
+      } else if (msg.type === 'ATHLETE_TAP') {
+        const ath = state.roomData.athletes.find(a => a.id === msg.athleteId);
+        if (!ath || state.roomData.status !== 'running') return;
+        const seq = buildHyroxSequence(state.roomData.splitMode);
+        if (ath.finished || ath.stepIndex >= seq.length) return;
+
+        // Usa il timestamp sincronizzato con l'orologio della gara
+        const elapsed = getElapsedRaceMs(state.roomData);
+        const prevCum = ath.splits.length > 0 ? ath.splits[ath.splits.length - 1].cumulativeMs : 0;
+        const stepObj = seq[ath.stepIndex];
+
+        ath.splits.push({
+          stepIndex: ath.stepIndex,
+          type: stepObj.type,
+          label: stepObj.shortLabel,
+          durationMs: Math.max(0, elapsed - prevCum),
+          cumulativeMs: elapsed
+        });
+        ath.stepIndex += 1;
+        if (ath.stepIndex >= seq.length) {
+          ath.finished = true;
+          ath.finishTimeMs = elapsed;
+        }
+
+        renderSessionUI();
+        broadcastStateToClients();
+      } else if (msg.type === 'ATHLETE_UNDO') {
+        const ath = state.roomData.athletes.find(a => a.id === msg.athleteId);
+        if (!ath || ath.splits.length === 0) return;
+        ath.splits.pop();
+        ath.stepIndex = Math.max(0, ath.stepIndex - 1);
+        ath.finished = false;
+        ath.finishTimeMs = null;
+
+        renderSessionUI();
+        broadcastStateToClients();
+      }
+    }
+
+    // Connessione dal telefono dell'ATLETA verso il Main Counter
+    function connectClientToHost(autoAthleteId = null) {
+      const code = (document.getElementById('join-room-code').value || '').trim().toUpperCase();
+      if (code.length < 4) {
+        showToast('Inserisci il Codice Stanza a 5 caratteri.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-connect-host');
+      if (btn) btn.textContent = '...';
+      setP2PBadge('connecting', 'RICERCA REGIA...');
+
+      if (state.peer) { try { state.peer.destroy(); } catch (e) {} }
+
+      const peer = new Peer({ debug: 1 });
+      state.peer = peer;
+
+      peer.on('open', () => {
+        const conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+        state.clientConn = conn;
+
+        const timeout = setTimeout(() => {
+          if (!state.roomData) {
+            setP2PBadge('error', 'STANZA NON TROVATA');
+            if (btn) btn.textContent = 'Connetti';
+            showToast(`Impossibile raggiungere la stanza "${code}". Verifica che il Main Counter sia aperto.`, 'error');
+          }
+        }, 7000);
+
+        conn.on('open', () => {
+          clearTimeout(timeout);
+          state.roomCode = code;
+          setP2PBadge('online', 'CONNESSO ALLA REGIA');
+          if (btn) btn.textContent = 'Connetti';
+        });
+
+        conn.on('data', (msg) => {
+          if (msg && msg.type === 'STATE_SYNC' && msg.roomData) {
+            const isFirstSync = !state.roomData;
+            state.roomData = msg.roomData;
+
+            if (isFirstSync) {
+              if (autoAthleteId && state.roomData.athletes.some(a => a.id === autoAthleteId)) {
+                enterAthleteScreen(code, autoAthleteId);
+              } else {
+                renderAthleteSelectorList(code, state.roomData.athletes);
+              }
+            } else if (state.role === 'athlete') {
+              renderSessionUI();
+            }
+          }
+        });
+
+        conn.on('close', () => {
+          setP2PBadge('error', 'DISCONNESSO');
+          showToast('Connessione con il Main Counter interrotta.', 'error');
+        });
+      });
+
+      peer.on('error', (err) => {
+        console.error('PeerJS Client error:', err);
+        setP2PBadge('error', 'ERRORE CONNESSIONE');
+        if (btn) btn.textContent = 'Connetti';
+        showToast(`Stanza "${code}" non raggiungibile.`, 'error');
+      });
+    }
+
+    function renderAthleteSelectorList(roomCode, athletes) {
+      const box = document.getElementById('athlete-selector-box');
+      const list = document.getElementById('athlete-selector-list');
+      box.classList.remove('hidden');
+      list.innerHTML = athletes.map(ath => `
+        <button onclick="enterAthleteScreen('${roomCode}', '${ath.id}')"
+          class="flex items-center gap-3 p-3 rounded-xl bg-hyrox-card hover:bg-hyrox-yellow hover:text-black border border-hyrox-border text-left transition group">
+          <span class="w-8 h-8 rounded-lg bg-black/40 group-hover:bg-black group-hover:text-hyrox-yellow font-mono font-black text-xs flex items-center justify-center shrink-0">
+            #${ath.lane}
+          </span>
+          <span class="font-extrabold text-xs sm:text-sm uppercase truncate">${escapeHtml(ath.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function enterAthleteScreen(roomCode, athleteId) {
+      state.role = 'athlete';
+      state.roomCode = roomCode;
+      state.athleteId = athleteId;
+
+      if (state.clientConn && state.clientConn.open) {
+        state.clientConn.send({ type: 'CLAIM_ATHLETE', athleteId });
+      }
+
+      document.getElementById('view-lobby').classList.add('hidden');
+      document.getElementById('view-main-counter').classList.add('hidden');
+      document.getElementById('view-athlete-device').classList.remove('hidden');
+      document.getElementById('active-room-controls').classList.remove('hidden');
+      document.getElementById('active-room-controls').classList.add('flex');
+      document.getElementById('display-room-code').textContent = roomCode;
+      document.getElementById('header-subtitle').textContent = 'DEVICE PERSONALE • Cronometro Gara';
+
+      renderSessionUI();
+    }
+
+    function switchAthleteOnDevice() {
+      if (!state.roomData) return;
+      state.role = null;
+      state.athleteId = null;
+      document.getElementById('view-athlete-device').classList.add('hidden');
+      document.getElementById('view-lobby').classList.remove('hidden');
+      renderAthleteSelectorList(state.roomCode, state.roomData.athletes);
+    }
+
+    function confirmLeaveSession() {
+      openModal(
+        "Uscire dalla Sessione?",
+        `<p class="text-neutral-300">Sei sicuro di voler chiudere la connessione con la stanza <strong class="text-hyrox-yellow font-mono">${state.roomCode}</strong>?</p>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-neutral-800 text-xs font-bold uppercase">Annulla</button>
+         <button onclick="leaveSession()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-black uppercase">Esci</button>`
+      );
+    }
+
+    function leaveSession() {
+      closeModal();
+      if (state.peer) { try { state.peer.destroy(); } catch (e) {} state.peer = null; }
+      state.role = null;
+      state.roomCode = null;
+      state.athleteId = null;
+      state.roomData = null;
+      state.hostConnections.clear();
+      state.connectedAthleteIds.clear();
+
+      document.getElementById('view-main-counter').classList.add('hidden');
+      document.getElementById('view-athlete-device').classList.add('hidden');
+      document.getElementById('active-room-controls').classList.add('hidden');
+      document.getElementById('view-lobby').classList.remove('hidden');
+      setP2PBadge('connecting', 'DISCONNESSO');
+    }
+
+    // =========================================================================
+    // 3. AUDIO & FEEDBACK TATTILE
+    // =========================================================================
+    let audioCtx = null;
+    function playBeep(freq = 880, duration = 0.12, type = 'sine', volume = 0.25) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function triggerHaptic(pattern = [45]) {
+      try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. MOTORE CRONOMETRO AD ALTA PRECISIONE (60 FPS)
+    // =========================================================================
+    function getElapsedRaceMs(room) {
+      if (!room || !room.raceStartAt) return 0;
+      if (room.status === 'paused' && room.pausedAt) {
+        return Math.max(0, room.pausedAt - room.raceStartAt - (room.totalPausedMs || 0));
+      }
+      if (room.status === 'running') {
+        return Math.max(0, Date.now() - room.raceStartAt - (room.totalPausedMs || 0));
+      }
+      return 0;
+    }
+
+    function formatTime(ms, showHundredths = false) {
+      if (ms === null || ms === undefined || isNaN(ms) || ms < 0) ms = 0;
+      const totalSeconds = Math.floor(ms / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const tenths = Math.floor((ms % 1000) / 100);
+      const hundredths = Math.floor((ms % 1000) / 10);
+
+      const mm = String(minutes).padStart(2, '0');
+      const ss = String(seconds).padStart(2, '0');
+      const frac = showHundredths ? String(hundredths).padStart(2, '0') : String(tenths);
+      return hours > 0 ? `${hours}:${mm}:${ss}.${frac}` : `${mm}:${ss}.${frac}`;
+    }
+
+    function startClockLoop() {
+      function tick() {
+        const room = state.roomData;
+        if (room) {
+          const overlay = document.getElementById('countdown-overlay');
+          if (room.status === 'countdown' && room.countdownStartAt) {
+            const remainingMs = Math.max(0, 10000 - (Date.now() - room.countdownStartAt));
+            if (remainingMs > 0) {
+              overlay.classList.remove('hidden');
+              overlay.classList.add('flex');
+              const secCeil = Math.ceil(remainingMs / 1000);
+              const numEl = document.getElementById('countdown-number');
+              numEl.textContent = secCeil;
+              numEl.className = secCeil <= 3
+                ? "font-mono font-extrabold text-[120px] sm:text-[190px] leading-none text-hyrox-yellow tabular-nums animate-countdown"
+                : "font-mono font-extrabold text-[110px] sm:text-[180px] leading-none text-white tabular-nums animate-countdown";
+
+              if (state.lastCountdownSecond !== secCeil) {
+                state.lastCountdownSecond = secCeil;
+                if (secCeil <= 3) { playBeep(880, 0.14, 'triangle', 0.35); triggerHaptic([60]); }
+                else { playBeep(520, 0.08, 'sine', 0.15); }
+              }
+            } else {
+              overlay.classList.add('hidden');
+              overlay.classList.remove('flex');
+              if (state.lastCountdownSecond !== 0) {
+                state.lastCountdownSecond = 0;
+                playBeep(1174.66, 0.45, 'sawtooth', 0.45);
+                triggerHaptic([120, 50, 120]);
+              }
+              if (state.role === 'host' && room.status === 'countdown') {
+                room.status = 'running';
+                room.raceStartAt = room.countdownStartAt + 10000;
+                renderSessionUI();
+                broadcastStateToClients();
+              }
+            }
+          } else {
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+            state.lastCountdownSecond = null;
+          }
+
+          const elapsed = getElapsedRaceMs(room);
+          if (state.role === 'host') {
+            const masterEl = document.getElementById('mc-master-clock');
+            if (masterEl) masterEl.textContent = formatTime(elapsed, false);
+            room.athletes.forEach(ath => {
+              const cardTimeEl = document.getElementById(`card-total-${ath.id}`);
+              const cardSplitEl = document.getElementById(`card-split-${ath.id}`);
+              if (cardTimeEl) cardTimeEl.textContent = ath.finished ? formatTime(ath.finishTimeMs, true) : formatTime(elapsed, false);
+              if (cardSplitEl) {
+                if (ath.finished) cardSplitEl.textContent = "FINISHER";
+                else if (room.status === 'waiting') cardSplitEl.textContent = "00:00.0";
+                else {
+                  const prevCum = ath.splits.length > 0 ? ath.splits[ath.splits.length - 1].cumulativeMs : 0;
+                  cardSplitEl.textContent = formatTime(Math.max(0, elapsed - prevCum), false);
+                }
+              }
+            });
+          } else if (state.role === 'athlete' && state.athleteId) {
+            const ath = room.athletes.find(a => a.id === state.athleteId);
+            if (ath) {
+              const totalEl = document.getElementById('ad-total-time');
+              const splitEl = document.getElementById('ad-split-time');
+              if (totalEl) totalEl.textContent = ath.finished ? formatTime(ath.finishTimeMs, true) : formatTime(elapsed, false);
+              if (splitEl) {
+                if (ath.finished) splitEl.textContent = "DONE";
+                else if (room.status === 'waiting') splitEl.textContent = "00:00.0";
+                else {
+                  const prevCum = ath.splits.length > 0 ? ath.splits[ath.splits.length - 1].cumulativeMs : 0;
+                  splitEl.textContent = formatTime(Math.max(0, elapsed - prevCum), false);
+                }
+              }
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // =========================================================================
+    // 5. AZIONI REGIA (MAIN COUNTER)
+    // =========================================================================
+    function triggerGlobalCountdown() {
+      if (!state.roomData || state.role !== 'host') return;
+      playBeep(660, 0.1, 'sine', 0.2);
+      state.roomData.status = 'countdown';
+      state.roomData.countdownStartAt = Date.now();
+      state.roomData.raceStartAt = null;
+      state.roomData.pausedAt = null;
+      state.roomData.totalPausedMs = 0;
+      renderSessionUI();
+      broadcastStateToClients();
+    }
+
+    function toggleRacePause() {
+      const room = state.roomData;
+      if (!room || state.role !== 'host') return;
+      if (room.status === 'running') {
+        room.status = 'paused';
+        room.pausedAt = Date.now();
+        showToast("Gara in PAUSA.", "info");
+      } else if (room.status === 'paused') {
+        const pauseDuration = Date.now() - (room.pausedAt || Date.now());
+        room.status = 'running';
+        room.pausedAt = null;
+        room.totalPausedMs = (room.totalPausedMs || 0) + pauseDuration;
+        showToast("Gara RIPRESA.", "success");
+      }
+      renderSessionUI();
+      broadcastStateToClients();
+    }
+
+    function confirmResetRace() {
+      openModal(
+        "Reset Completo Gara",
+        `<p class="text-neutral-300">Azzerare tutti i cronometri e riportare i <strong class="text-white">${state.roomData.athletes.length} partecipanti</strong> alla linea di partenza?</p>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-neutral-800 text-xs font-bold uppercase">Annulla</button>
+         <button onclick="executeResetRace()" class="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-black uppercase">Conferma Reset</button>`
+      );
+    }
+
+    function executeResetRace() {
+      closeModal();
+      const room = state.roomData;
+      if (!room || state.role !== 'host') return;
+      room.athletes = room.athletes.map(a => ({ ...a, stepIndex: 0, splits: [], finished: false, finishTimeMs: null }));
+      room.status = 'waiting';
+      room.countdownStartAt = null;
+      room.raceStartAt = null;
+      room.pausedAt = null;
+      room.totalPausedMs = 0;
+      renderSessionUI();
+      broadcastStateToClients();
+      showToast("Gara azzerata.", "success");
+    }
+
+    function toggleSplitMode() {
+      const room = state.roomData;
+      if (!room || state.role !== 'host') return;
+      if (room.status !== 'waiting') {
+        showToast("Puoi cambiare modalità split solo prima dello Start (o dopo Reset).", "error");
+        return;
+      }
+      room.splitMode = room.splitMode === 'official' ? 'quick' : 'official';
+      renderSessionUI();
+      broadcastStateToClients();
+    }
+
+    function setSortMode(mode) {
+      state.sortMode = mode;
+      renderSessionUI();
+    }
+
+    function openEditAthletesModal() {
+      const room = state.roomData;
+      if (!room) return;
+      const rowsHtml = Array.from({ length: 16 }, (_, idx) => {
+        const existing = room.athletes[idx];
+        const active = !!existing;
+        const val = existing ? existing.name : `SQUADRA / ATLETA ${idx + 1}`;
+        return `
+          <div class="flex items-center gap-3 p-2 rounded-xl bg-hyrox-card border border-hyrox-border">
+            <input type="checkbox" id="chk-ath-${idx}" ${active ? 'checked' : ''} class="w-4 h-4 accent-[#FFD100] rounded cursor-pointer" />
+            <span class="font-mono font-bold text-xs text-hyrox-yellow w-8">#${idx + 1}</span>
+            <input type="text" id="inp-ath-${idx}" value="${escapeHtml(val)}"
+              class="flex-1 bg-hyrox-black border border-hyrox-border focus:border-hyrox-yellow rounded-lg px-3 py-1.5 text-xs font-bold uppercase text-white outline-none" />
+          </div>
+        `;
+      }).join('');
+
+      openModal(
+        "Gestione Atleti / Squadre (Max 16)",
+        `<div class="space-y-2 max-h-[55vh] overflow-y-auto pr-1">${rowsHtml}</div>`,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-neutral-800 text-xs font-bold uppercase">Annulla</button>
+         <button onclick="saveAthletesList()" class="px-5 py-2 rounded-xl bg-hyrox-yellow text-black text-xs font-black uppercase">Salva</button>`
+      );
+    }
+
+    function saveAthletesList() {
+      const room = state.roomData;
+      const updated = [];
+      let laneCounter = 1;
+      for (let i = 0; i < 16; i++) {
+        const chk = document.getElementById(`chk-ath-${i}`);
+        const inp = document.getElementById(`inp-ath-${i}`);
+        if (chk && chk.checked) {
+          const prev = room.athletes[i];
+          const cleanName = (inp.value || `SQUADRA ${laneCounter}`).trim().toUpperCase();
+          updated.push(prev ? { ...prev, lane: laneCounter, name: cleanName } : {
+            id: `ath_${Date.now()}_${laneCounter}`,
+            lane: laneCounter,
+            name: cleanName,
+            stepIndex: 0,
+            splits: [],
+            finished: false,
+            finishTimeMs: null
+          });
+          laneCounter++;
+        }
+      }
+      if (updated.length === 0) {
+        showToast("Seleziona almeno 1 partecipante.", "error");
+        return;
+      }
+      room.athletes = updated;
+      closeModal();
+      renderSessionUI();
+      broadcastStateToClients();
+      showToast("Lista squadre aggiornata!", "success");
+    }
+
+    // Avanzamento manuale di emergenza da Main Counter
+    function hostManualSplitAdvance(athleteId) {
+      const room = state.roomData;
+      if (!room || room.status !== 'running') return;
+      const ath = room.athletes.find(a => a.id === athleteId);
+      const seq = buildHyroxSequence(room.splitMode);
+      if (!ath || ath.finished || ath.stepIndex >= seq.length) return;
+
+      const elapsed = getElapsedRaceMs(room);
+      const prevCum = ath.splits.length > 0 ? ath.splits[ath.splits.length - 1].cumulativeMs : 0;
+      const stepObj = seq[ath.stepIndex];
+
+      ath.splits.push({
+        stepIndex: ath.stepIndex,
+        type: stepObj.type,
+        label: stepObj.shortLabel,
+        durationMs: Math.max(0, elapsed - prevCum),
+        cumulativeMs: elapsed
+      });
+      ath.stepIndex += 1;
+      if (ath.stepIndex >= seq.length) {
+        ath.finished = true;
+        ath.finishTimeMs = elapsed;
+      }
+      renderSessionUI();
+      broadcastStateToClients();
+    }
+
+    // =========================================================================
+    // 6. AZIONI DEVICE ATLETA (TAP SPLIT & UNDO)
+    // =========================================================================
+    function handleAthleteTap() {
+      const room = state.roomData;
+      if (!room || room.status !== 'running' || !state.athleteId) return;
+      const ath = room.athletes.find(a => a.id === state.athleteId);
+      const seq = buildHyroxSequence(room.splitMode);
+      if (!ath || ath.finished || ath.stepIndex >= seq.length) return;
+
+      // Aggiornamento ottimistico immediato sul telefono dell'atleta
+      const elapsed = getElapsedRaceMs(room);
+      const prevCum = ath.splits.length > 0 ? ath.splits[ath.splits.length - 1].cumulativeMs : 0;
+      const stepObj = seq[ath.stepIndex];
+
+      ath.splits.push({
+        stepIndex: ath.stepIndex,
+        type: stepObj.type,
+        label: stepObj.shortLabel,
+        durationMs: Math.max(0, elapsed - prevCum),
+        cumulativeMs: elapsed
+      });
+      ath.stepIndex += 1;
+      if (ath.stepIndex >= seq.length) {
+        ath.finished = true;
+        ath.finishTimeMs = elapsed;
+        playBeep(1046.5, 0.35, 'triangle', 0.4);
+        triggerHaptic([100, 60, 150]);
+      } else {
+        playBeep(880, 0.09, 'sine', 0.25);
+        triggerHaptic([55]);
+      }
+
+      renderSessionUI();
+
+      // Invio immediato al Main Counter via WebRTC
+      if (state.clientConn && state.clientConn.open) {
+        state.clientConn.send({ type: 'ATHLETE_TAP', athleteId: state.athleteId });
+      }
+    }
+
+    function handleAthleteUndo() {
+      const room = state.roomData;
+      if (!room || room.status !== 'running' || !state.athleteId) return;
+      const ath = room.athletes.find(a => a.id === state.athleteId);
+      if (!ath || ath.splits.length === 0) return;
+
+      if (!state.undoConfirmPending) {
+        state.undoConfirmPending = true;
+        document.getElementById('undo-label').textContent = "Tocca di nuovo per confermare";
+        clearTimeout(state.undoTimeout);
+        state.undoTimeout = setTimeout(() => {
+          state.undoConfirmPending = false;
+          const lbl = document.getElementById('undo-label');
+          if (lbl) lbl.textContent = "Annulla Ultimo Split";
+        }, 3000);
+        return;
+      }
+
+      state.undoConfirmPending = false;
+      clearTimeout(state.undoTimeout);
+      document.getElementById('undo-label').textContent = "Annulla Ultimo Split";
+
+      ath.splits.pop();
+      ath.stepIndex = Math.max(0, ath.stepIndex - 1);
+      ath.finished = false;
+      ath.finishTimeMs = null;
+
+      renderSessionUI();
+      triggerHaptic([40, 40]);
+
+      if (state.clientConn && state.clientConn.open) {
+        state.clientConn.send({ type: 'ATHLETE_UNDO', athleteId: state.athleteId });
+      }
+    }
+
+    // =========================================================================
+    // 7. RENDERING INTERFACCIA
+    // =========================================================================
+    function renderSessionUI() {
+      const room = state.roomData;
+      if (!room) return;
+      const sequence = buildHyroxSequence(room.splitMode);
+
+      if (state.role === 'host') {
+        document.getElementById('mc-race-title').textContent = room.raceName;
+        document.getElementById('mc-athlete-count').textContent = room.athletes.length;
+        document.getElementById('mc-mode-badge').textContent = room.splitMode === 'official' ? 'UFFICIALE (32 STEP)' : 'RAPIDA (24 STEP)';
+
+        const statusBadge = document.getElementById('mc-status-badge');
+        const btnStart = document.getElementById('btn-mc-start');
+        const btnPause = document.getElementById('btn-mc-pause');
+
+        if (room.status === 'waiting') {
+          statusBadge.textContent = 'IN ATTESA DI START';
+          btnStart.classList.remove('hidden');
+          btnPause.classList.add('hidden');
+        } else if (room.status === 'countdown') {
+          statusBadge.textContent = 'COUNTDOWN 10s...';
+          btnStart.classList.add('hidden');
+          btnPause.classList.add('hidden');
+        } else if (room.status === 'running') {
+          statusBadge.textContent = 'GARA IN CORSO • LIVE';
+          btnStart.classList.add('hidden');
+          btnPause.classList.remove('hidden');
+          btnPause.innerHTML = `<i data-lucide="pause" class="w-5 h-5"></i> Pausa`;
+        } else if (room.status === 'paused') {
+          statusBadge.textContent = 'GARA IN PAUSA';
+          btnStart.classList.add('hidden');
+          btnPause.classList.remove('hidden');
+          btnPause.innerHTML = `<i data-lucide="play" class="w-5 h-5"></i> Riprendi`;
+        }
+
+        document.getElementById('sort-rank').className = state.sortMode === 'rank'
+          ? "px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black uppercase"
+          : "px-3 py-1.5 rounded-lg bg-hyrox-card text-neutral-300 font-bold uppercase";
+        document.getElementById('sort-lane').className = state.sortMode === 'lane'
+          ? "px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black uppercase"
+          : "px-3 py-1.5 rounded-lg bg-hyrox-card text-neutral-300 font-bold uppercase";
+
+        const rankedList = [...room.athletes].sort((a, b) => {
+          if (a.finished && b.finished) return a.finishTimeMs - b.finishTimeMs;
+          if (a.finished) return -1;
+          if (b.finished) return 1;
+          if (b.stepIndex !== a.stepIndex) return b.stepIndex - a.stepIndex;
+          const aLast = a.splits.length > 0 ? a.splits[a.splits.length - 1].cumulativeMs : Infinity;
+          const bLast = b.splits.length > 0 ? b.splits[b.splits.length - 1].cumulativeMs : Infinity;
+          return aLast - bLast;
+        });
+
+        const rankMap = new Map();
+        rankedList.forEach((a, idx) => rankMap.set(a.id, idx + 1));
+
+        const displayAthletes = state.sortMode === 'rank'
+          ? rankedList
+          : [...room.athletes].sort((a, b) => a.lane - b.lane);
+
+        const grid = document.getElementById('mc-athletes-grid');
+        grid.innerHTML = displayAthletes.map(ath => {
+          const rank = rankMap.get(ath.id);
+          const pct = Math.min(100, Math.round((ath.stepIndex / sequence.length) * 100));
+          const currentStep = sequence[ath.stepIndex];
+          const isDeviceConnected = state.connectedAthleteIds.has(ath.id);
+
+          let phaseBadgeClass = "bg-neutral-800 text-neutral-300";
+          let phaseText = "PRONTO ALLO START";
+          if (ath.finished) {
+            phaseBadgeClass = "bg-hyrox-green/20 text-hyrox-green border border-hyrox-green/40";
+            phaseText = "🏁 TRAGUARDO RAGGIUNTO";
+          } else if (currentStep) {
+            phaseText = currentStep.label;
+            if (currentStep.type === 'run') phaseBadgeClass = "bg-white/10 text-white border border-white/20";
+            else if (currentStep.type === 'rox_in' || currentStep.type === 'rox_out') phaseBadgeClass = "bg-hyrox-rox/20 text-hyrox-rox border border-hyrox-rox/40";
+            else if (currentStep.type === 'station') phaseBadgeClass = "bg-hyrox-yellow/20 text-hyrox-yellow border border-hyrox-yellow/40";
+          }
+
+          return `
+            <div class="bg-hyrox-surface border ${ath.finished ? 'border-hyrox-green/60' : 'border-hyrox-border'} rounded-2xl p-4 flex flex-col justify-between space-y-3 shadow-lg">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="px-2 py-0.5 rounded-md ${rank === 1 ? 'bg-hyrox-yellow text-black' : 'bg-neutral-800 text-neutral-300'} font-mono font-black text-xs shrink-0">
+                      ${rank}°
+                    </span>
+                    <span class="text-xs font-mono text-neutral-500 shrink-0">#${ath.lane}</span>
+                    <h3 class="font-black text-sm uppercase truncate" title="${escapeHtml(ath.name)}">${escapeHtml(ath.name)}</h3>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <span title="${isDeviceConnected ? 'Smartphone atleta connesso' : 'In attesa smartphone'}" class="w-2.5 h-2.5 rounded-full ${isDeviceConnected ? 'bg-hyrox-green animate-pulse' : 'bg-neutral-700'}"></span>
+                    <button onclick="openAthleteQRModal('${ath.id}')" title="Mostra QR Code Squadra"
+                      class="p-1.5 rounded-lg bg-hyrox-card hover:bg-hyrox-yellow hover:text-black border border-hyrox-border text-hyrox-yellow transition">
+                      <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold uppercase truncate ${phaseBadgeClass}">
+                  ${phaseText}
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 bg-hyrox-black rounded-xl p-2.5 border border-hyrox-border">
+                  <div>
+                    <div class="text-[9px] font-bold uppercase text-neutral-500">TEMPO TOTALE</div>
+                    <div id="card-total-${ath.id}" class="font-mono font-extrabold text-base sm:text-lg ${ath.finished ? 'text-hyrox-green' : 'text-white'} tabular-nums">
+                      ${ath.finished ? formatTime(ath.finishTimeMs, true) : '00:00.0'}
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[9px] font-bold uppercase text-neutral-500">SPLIT CORRENTE</div>
+                    <div id="card-split-${ath.id}" class="font-mono font-bold text-sm sm:text-base text-hyrox-yellow tabular-nums">
+                      ${ath.finished ? 'FINISHER' : '00:00.0'}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-[11px] font-bold text-neutral-400">
+                  <span>Step ${ath.stepIndex} / ${sequence.length}</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="w-full h-1.5 bg-hyrox-black rounded-full overflow-hidden">
+                  <div class="h-full ${ath.finished ? 'bg-hyrox-green' : 'bg-hyrox-yellow'} transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                ${room.status === 'running' && !ath.finished ? `
+                  <div class="pt-1 flex justify-end">
+                    <button onclick="hostManualSplitAdvance('${ath.id}')" class="text-[10px] font-bold uppercase px-2 py-1 rounded bg-neutral-800 hover:bg-hyrox-yellow hover:text-black text-neutral-400 transition">
+                      + Split Manuale
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        lucide.createIcons();
+      } else if (state.role === 'athlete') {
+        const ath = room.athletes.find(a => a.id === state.athleteId);
+        if (!ath) return;
+
+        document.getElementById('ad-lane-badge').textContent = `#${ath.lane}`;
+        document.getElementById('ad-athlete-name').textContent = ath.name;
+        const pct = Math.min(100, Math.round((ath.stepIndex / sequence.length) * 100));
+        document.getElementById('ad-progress-text').textContent = `Step ${ath.stepIndex} / ${sequence.length} (${pct}%)`;
+        document.getElementById('ad-progress-bar').style.width = `${pct}%`;
+
+        const phaseBox = document.getElementById('ad-current-phase-box');
+        const phaseTitle = document.getElementById('ad-current-phase-title');
+        const phaseSub = document.getElementById('ad-current-phase-sub');
+        const tapBtn = document.getElementById('btn-athlete-tap');
+        const tapKicker = document.getElementById('btn-tap-kicker');
+        const tapMain = document.getElementById('btn-tap-main');
+        const tapNext = document.getElementById('btn-tap-next');
+        const undoBtn = document.getElementById('btn-athlete-undo');
+
+        const currentStep = sequence[ath.stepIndex];
+        const nextStep = sequence[ath.stepIndex + 1];
+
+        if (ath.finished) {
+          phaseBox.className = "rounded-2xl p-4 bg-hyrox-green/15 border-l-4 border-hyrox-green flex items-center justify-between";
+          phaseTitle.textContent = "GARA COMPLETATA!";
+          phaseSub.textContent = `Tempo Ufficiale: ${formatTime(ath.finishTimeMs, true)}`;
+          tapBtn.disabled = true;
+          tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-hyrox-green text-black border-2 border-hyrox-green flex flex-col items-center justify-center p-6 text-center shadow-2xl";
+          tapKicker.textContent = "FINISHER HYROX";
+          tapMain.textContent = formatTime(ath.finishTimeMs, true);
+          tapNext.textContent = "Ottimo lavoro!";
+        } else if (room.status === 'waiting' || room.status === 'countdown') {
+          phaseBox.className = "rounded-2xl p-4 bg-hyrox-card border-l-4 border-hyrox-yellow flex items-center justify-between";
+          phaseTitle.textContent = "IN ATTESA DELLO START";
+          phaseSub.textContent = "Il Main Counter avvierà il countdown di 10 secondi";
+          tapBtn.disabled = true;
+          tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-neutral-800 text-neutral-500 border-2 border-hyrox-border flex flex-col items-center justify-center p-6 text-center shadow-2xl";
+          tapKicker.textContent = "ATTENDI START GARA";
+          tapMain.textContent = "PRONTI ALLA PARTENZA";
+          tapNext.textContent = "Prossimo: Run 1 (1000m)";
+        } else if (room.status === 'paused') {
+          phaseTitle.textContent = "GARA IN PAUSA DALLA REGIA";
+          phaseSub.textContent = "Attendi la ripresa del cronometro";
+          tapBtn.disabled = true;
+          tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-neutral-800 text-neutral-400 border-2 border-hyrox-border flex flex-col items-center justify-center p-6 text-center";
+          tapKicker.textContent = "PAUSA";
+          tapMain.textContent = "CRONOMETRO SOSPESO";
+          tapNext.textContent = currentStep ? currentStep.label : "";
+        } else if (room.status === 'running' && currentStep) {
+          tapBtn.disabled = false;
+          phaseTitle.textContent = currentStep.label;
+          phaseSub.textContent = currentStep.subText;
+
+          if (currentStep.type === 'run') {
+            phaseBox.className = "rounded-2xl p-4 bg-hyrox-card border-l-4 border-white flex items-center justify-between";
+            tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-white hover:bg-neutral-100 text-black border-2 border-white flex flex-col items-center justify-center p-6 text-center transition-all duration-150 active:scale-[0.97] shadow-2xl cursor-pointer";
+            tapKicker.textContent = "CORSA IN CORSO • TOCCA ALL'ARRIVO";
+          } else if (currentStep.type === 'rox_in' || currentStep.type === 'rox_out') {
+            phaseBox.className = "rounded-2xl p-4 bg-hyrox-card border-l-4 border-hyrox-rox flex items-center justify-between";
+            tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-hyrox-rox hover:bg-orange-500 text-white border-2 border-hyrox-rox flex flex-col items-center justify-center p-6 text-center transition-all duration-150 active:scale-[0.97] shadow-2xl cursor-pointer";
+            tapKicker.textContent = "ROXZONE TRANSITION • TOCCA AL CAMBIO";
+          } else {
+            phaseBox.className = "rounded-2xl p-4 bg-hyrox-card border-l-4 border-hyrox-yellow flex items-center justify-between";
+            tapBtn.className = "w-full flex-1 min-h-[200px] rounded-3xl bg-hyrox-yellow hover:bg-hyrox-yellowHover text-black border-2 border-hyrox-yellow flex flex-col items-center justify-center p-6 text-center transition-all duration-150 active:scale-[0.97] shadow-2xl cursor-pointer";
+            tapKicker.textContent = "WORKOUT STATION • TOCCA A FINE ESERCIZIO";
+          }
+
+          tapMain.textContent = currentStep.actionText;
+          tapNext.textContent = nextStep ? `Prossimo: ${nextStep.label}` : "Ultimo Step: Traguardo Finale!";
+        }
+
+        undoBtn.disabled = ath.splits.length === 0 || room.status !== 'running';
+
+        const historyEl = document.getElementById('ad-splits-history');
+        if (ath.splits.length === 0) {
+          historyEl.innerHTML = `<div class="text-neutral-500 text-center py-4 font-medium">Nessuno split registrato.</div>`;
+        } else {
+          historyEl.innerHTML = [...ath.splits].reverse().map(sp => `
+            <div class="flex items-center justify-between bg-hyrox-black px-3 py-2 rounded-xl border border-hyrox-border">
+              <span class="font-bold text-neutral-300 uppercase">${escapeHtml(sp.label)}</span>
+              <div class="font-mono flex items-center gap-3">
+                <span class="text-hyrox-yellow font-bold">${formatTime(sp.durationMs, true)}</span>
+                <span class="text-neutral-500 text-[11px]">Tot ${formatTime(sp.cumulativeMs, false)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 8. QR CODE GENERATOR & ESPORTAZIONE CSV
+    // =========================================================================
+    function isSandboxedBlob() {
+      return window.location.protocol === 'blob:' || window.location.origin === 'null' || window.location.href.startsWith('about:');
+    }
+
+    function buildDirectAthleteUrl(roomCode, athleteId) {
+      let base = state.customPublicBaseUrl.trim();
+      if (!base) {
+        base = isSandboxedBlob()
+          ? window.location.href.split('?')[0]
+          : `${window.location.origin}${window.location.pathname}`;
+      }
+      try {
+        const url = new URL(base);
+        url.searchParams.set('room', roomCode);
+        if (athleteId) url.searchParams.set('athlete', athleteId);
+        return url.toString();
+      } catch (e) {
+        const sep = base.includes('?') ? '&' : '?';
+        return `${base}${sep}room=${roomCode}${athleteId ? `&athlete=${athleteId}` : ''}`;
+      }
+    }
+
+    function updateCustomBaseUrlAndRefreshQR(newUrl, athleteId = null) {
+      state.customPublicBaseUrl = newUrl.trim();
+      if (athleteId) openAthleteQRModal(athleteId);
+      else openAllQRCodesModal();
+    }
+
+    function downloadStandaloneHtml() {
+      const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'hyrox-p2p-live.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast("File hyrox-p2p-live.html scaricato! Trascinalo su app.netlify.com/drop per avere subito il link pubblico.", "success");
+    }
+
+    function openAthleteQRModal(athleteId) {
+      const room = state.roomData;
+      if (!room) return;
+      const ath = room.athletes.find(a => a.id === athleteId);
+      if (!ath) return;
+
+      const directUrl = buildDirectAthleteUrl(room.roomCode, ath.id);
+      const showBlobHelp = isSandboxedBlob() && !state.customPublicBaseUrl;
+
+      const bodyHtml = `
+        <div class="flex flex-col items-center text-center space-y-4">
+          <div class="px-3 py-1 rounded-full bg-hyrox-yellow/15 border border-hyrox-yellow/40 text-hyrox-yellow text-xs font-black uppercase">
+            CORSIA #${ath.lane} • STANZA ${room.roomCode}
+          </div>
+
+          ${showBlobHelp ? `
+            <div class="w-full text-left text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-xl p-3 space-y-2">
+              <div class="font-black uppercase text-amber-400">⚠️ Stai usando l'anteprima interna dell'editor</div>
+              <p>Per aprire questo QR Code da uno smartphone reale, pubblica il file <strong>hyrox-p2p-live.html</strong> (es. su <em>app.netlify.com/drop</em>) e incolla qui l'URL pubblico:</p>
+              <div class="flex gap-2">
+                <input id="qr-custom-url" type="url" value="${escapeHtml(state.customPublicBaseUrl)}" placeholder="https://tuo-link.netlify.app"
+                  class="flex-1 bg-black border border-hyrox-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-hyrox-yellow" />
+                <button onclick="updateCustomBaseUrlAndRefreshQR(document.getElementById('qr-custom-url').value, '${ath.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black text-xs uppercase">Aggiorna</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div id="single-qr-box" class="p-4 bg-white rounded-2xl shadow-xl inline-block"></div>
+
+          <div class="w-full bg-hyrox-black border border-hyrox-border rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-mono text-neutral-400 truncate">${escapeHtml(directUrl)}</span>
+            <button onclick="copyTextToClipboard('${directUrl.replace(/'/g, "\\'")}', 'Link squadra copiato!')"
+              class="px-3 py-1.5 rounded-lg bg-neutral-800 hover:bg-hyrox-yellow hover:text-black text-xs font-bold uppercase shrink-0 transition">
+              Copia Link
+            </button>
+          </div>
+        </div>
+      `;
+
+      openModal(`QR Code — ${ath.name}`, bodyHtml,
+        `<button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-hyrox-yellow text-black text-xs font-black uppercase">Chiudi</button>`);
+
+      setTimeout(() => {
+        const box = document.getElementById('single-qr-box');
+        if (box && typeof QRCode !== 'undefined') {
+          box.innerHTML = '';
+          new QRCode(box, { text: directUrl, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        }
+      }, 30);
+    }
+
+    function openAllQRCodesModal() {
+      const room = state.roomData;
+      if (!room) return;
+      const showBlobHelp = isSandboxedBlob() && !state.customPublicBaseUrl;
+
+      const cardsHtml = room.athletes.map(ath => `
+        <div class="bg-hyrox-black border border-hyrox-border rounded-2xl p-4 flex flex-col items-center text-center space-y-2.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-hyrox-yellow text-black font-mono font-black text-xs">#${ath.lane}</span>
+            <span class="font-black text-xs sm:text-sm uppercase truncate max-w-[140px]">${escapeHtml(ath.name)}</span>
+          </div>
+          <div id="grid-qr-${ath.id}" class="p-2.5 bg-white rounded-xl"></div>
+          <span class="text-[10px] font-mono font-bold text-neutral-400 uppercase">Stanza: ${room.roomCode}</span>
+        </div>
+      `).join('');
+
+      const bodyHtml = `
+        <div class="space-y-4">
+          ${showBlobHelp ? `
+            <div class="text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-xl p-3 space-y-2">
+              <div class="font-black uppercase text-amber-400">⚠️ Anteprima Locale Rilevata</div>
+              <p>Se stai usando l'anteprima interna dell'editor, scarica <strong>hyrox-p2p-live.html</strong>, caricalo su <em>app.netlify.com/drop</em> e incolla l'URL qui sotto:</p>
+              <div class="flex gap-2">
+                <input id="grid-qr-url" type="url" value="${escapeHtml(state.customPublicBaseUrl)}" placeholder="https://tuo-link.netlify.app"
+                  class="flex-1 bg-black border border-hyrox-border rounded-lg px-2.5 py-1.5 text-xs text-white outline-none focus:border-hyrox-yellow" />
+                <button onclick="updateCustomBaseUrlAndRefreshQR(document.getElementById('grid-qr-url').value, null)"
+                  class="px-3 py-1.5 rounded-lg bg-hyrox-yellow text-black font-black text-xs uppercase">Aggiorna QR</button>
+              </div>
+            </div>
+          ` : ''}
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${cardsHtml}
+          </div>
+        </div>
+      `;
+
+      openModal(`QR Code Squadre (${room.athletes.length})`, bodyHtml,
+        `<button onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-hyrox-yellow text-black text-xs font-black uppercase">Chiudi</button>`);
+
+      setTimeout(() => {
+        if (typeof QRCode === 'undefined') return;
+        room.athletes.forEach(ath => {
+          const el = document.getElementById(`grid-qr-${ath.id}`);
+          if (el) {
+            el.innerHTML = '';
+            new QRCode(el, { text: buildDirectAthleteUrl(room.roomCode, ath.id), width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+          }
+        });
+      }, 40);
+    }
+
+    function openExportModal() {
+      const room = state.roomData;
+      if (!room) return;
+      const sequence = buildHyroxSequence(room.splitMode);
+      const sorted = [...room.athletes].sort((a, b) => {
+        if (a.finished && b.finished) return a.finishTimeMs - b.finishTimeMs;
+        if (a.finished) return -1;
+        if (b.finished) return 1;
+        return b.stepIndex - a.stepIndex;
+      });
+
+      const tableHtml = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-hyrox-border text-neutral-400 uppercase">
+                <th class="py-2 pr-2">Pos</th>
+                <th class="py-2 pr-2">Squadra / Atleta</th>
+                <th class="py-2 text-right text-hyrox-yellow">Tempo / Avanzamento</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hyrox-border/60 font-mono">
+              ${sorted.map((a, idx) => `
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-hyrox-yellow">#${idx + 1}</td>
+                  <td class="py-2.5 pr-2 font-sans font-extrabold uppercase text-white">${escapeHtml(a.name)}</td>
+                  <td class="py-2.5 text-right font-black ${a.finished ? 'text-hyrox-green' : 'text-neutral-300'}">
+                    ${a.finished ? formatTime(a.finishTimeMs, true) : `Step ${a.stepIndex}/${sequence.length}`}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      openModal(`Classifica — ${room.raceName}`, tableHtml,
+        `<button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-neutral-800 text-xs font-bold uppercase">Chiudi</button>
+         <button onclick="downloadRaceCSV()" class="px-5 py-2.5 rounded-xl bg-hyrox-green text-black text-xs font-black uppercase">Scarica CSV Completo</button>`);
+    }
+
+    function downloadRaceCSV() {
+      const room = state.roomData;
+      if (!room) return;
+      const sequence = buildHyroxSequence(room.splitMode);
+      const headers = ["Posizione", "Corsia", "Atleta_Squadra", "Stato", "Tempo_Finale", ...sequence.map(s => s.shortLabel.replace(/\s+/g, '_'))];
+      const lines = [headers.join(";")];
+
+      room.athletes.forEach((a, idx) => {
+        const stepCols = sequence.map((_, sIdx) => {
+          const found = a.splits.find(sp => sp.stepIndex === sIdx);
+          return found ? formatTime(found.durationMs, true) : "";
+        });
+        lines.push([
+          idx + 1, a.lane, `"${a.name.replace(/"/g, '""')}"`,
+          a.finished ? "FINISHER" : `STEP_${a.stepIndex}`,
+          a.finished ? formatTime(a.finishTimeMs, true) : "",
+          ...stepCols
+        ].join(";"));
+      });
+
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `HYROX_${room.roomCode}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg, 'success'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      const m = document.getElementById('custom-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const m = document.getElementById('custom-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-hyrox-surface border-hyrox-green text-white',
+        error: 'bg-hyrox-surface border-red-500 text-red-200',
+        info: 'bg-hyrox-surface border-hyrox-yellow text-white'
+      };
+      toast.className = `pointer-events-auto border-l-4 ${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-bold transition-all`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 9. AVVIO E LETTURA PARAMETRI DA QR CODE (?room=XXXXX&athlete=ath_1)
+    // =========================================================================
+    window.onload = function () {
+      lucide.createIcons();
+      startClockLoop();
+
+      if (isSandboxedBlob()) {
+        document.getElementById('sandbox-warning-banner').classList.remove('hidden');
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      const athleteParam = params.get('athlete');
+
+      if (roomParam) {
+        const cleanCode = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        document.getElementById('join-room-code').value = cleanCode;
+        connectClientToHost(athleteParam || null);
+      }
+    };
+  </script>
+
+</body></html>
